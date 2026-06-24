@@ -212,6 +212,10 @@ describe('MarkdownEditorProvider undo/redo safety', () => {
       zoom: 100,
       documentWidth: 'standard',
       codeViewAutoFormat: false,
+      outlineDisplay: 'overlay',
+      outlineSide: 'right',
+      outlineDefaultLevel: 'all',
+      outlineWidth: 'default',
       editorTheme: 'vscode',
       vscodeIsDark: true,
     });
@@ -259,6 +263,10 @@ describe('MarkdownEditorProvider undo/redo safety', () => {
       zoom: 100,
       documentWidth: 'standard',
       codeViewAutoFormat: false,
+      outlineDisplay: 'overlay',
+      outlineSide: 'right',
+      outlineDefaultLevel: 'all',
+      outlineWidth: 'default',
       editorTheme: 'vscode',
       vscodeIsDark: true,
     });

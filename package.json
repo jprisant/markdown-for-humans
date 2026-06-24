@@ -270,6 +270,50 @@
           "type": "boolean",
           "default": false,
           "markdownDescription": "When enabled, the code view's **Auto-format** checkbox starts on: the markdown source is tidied (table alignment, bullet/heading normalization, blank-line collapsing) when you enter the code view. Override it per document with the checkbox."
+        },
+        "markdownForHumans.outline.display": {
+          "type": "string",
+          "enum": [
+            "overlay",
+            "sidebar"
+          ],
+          "enumDescriptions": [
+            "Show the outline as a modal overlay",
+            "Dock the outline as a sidebar beside the content"
+          ],
+          "default": "overlay",
+          "description": "How the document outline is shown when toggled from the toolbar."
+        },
+        "markdownForHumans.outline.sidebar.side": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right"
+          ],
+          "default": "right",
+          "description": "Which side the outline sidebar docks on (sidebar mode)."
+        },
+        "markdownForHumans.outline.sidebar.defaultLevel": {
+          "type": "string",
+          "enum": [
+            "all",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "default": "all",
+          "description": "Deepest heading level shown by default in the outline sidebar. Deeper headings stay reachable by expanding."
+        },
+        "markdownForHumans.outline.sidebar.width": {
+          "type": "string",
+          "enum": [
+            "default",
+            "narrow",
+            "medium",
+            "wide"
+          ],
+          "default": "default",
+          "description": "Width of the outline sidebar (sidebar mode)."
         }
       }
     }

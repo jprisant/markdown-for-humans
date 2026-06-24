@@ -280,6 +280,137 @@
     cursor: pointer;
   }
 
+  /* Outline sidebar (markdownForHumans.outline.display = sidebar) */
+  .mdfh-outline-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    z-index: 90;
+    display: none;
+    flex-direction: column;
+    background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+    overflow: hidden;
+  }
+  .mdfh-outline-sidebar.visible {
+    display: flex;
+  }
+  .mdfh-outline-sidebar.mdfh-outline-right {
+    right: 0;
+    border-left: 1px solid var(--vscode-editorWidget-border, var(--md-border));
+  }
+  .mdfh-outline-sidebar.mdfh-outline-left {
+    left: 0;
+    border-right: 1px solid var(--vscode-editorWidget-border, var(--md-border));
+  }
+  .mdfh-outline-sidebar[data-width='narrow'] {
+    width: 220px;
+  }
+  .mdfh-outline-sidebar[data-width='medium'] {
+    width: 340px;
+  }
+  .mdfh-outline-sidebar[data-width='wide'] {
+    width: 420px;
+  }
+  .mdfh-outline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    margin-top: 44px;
+    border-bottom: 1px solid var(--vscode-editorWidget-border, var(--md-border));
+  }
+  .mdfh-outline-title {
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--md-muted);
+  }
+  .mdfh-outline-close {
+    background: transparent;
+    border: none;
+    color: var(--md-foreground);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .mdfh-outline-close:hover {
+    background: var(--md-hover-bg);
+  }
+  .mdfh-outline-list {
+    flex: 1;
+    overflow: auto;
+    padding: 6px 4px 24px;
+  }
+  .mdfh-outline-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .mdfh-outline-toggle {
+    background: transparent;
+    border: none;
+    color: var(--md-muted);
+    cursor: pointer;
+    width: 18px;
+    flex: none;
+    padding: 4px 0;
+    font-size: 10px;
+  }
+  .mdfh-outline-label {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: var(--md-foreground);
+    cursor: pointer;
+    text-align: left;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mdfh-outline-label:hover {
+    background: var(--md-hover-bg);
+  }
+  .mdfh-outline-children {
+    padding-left: 12px;
+  }
+  .mdfh-outline-empty {
+    padding: 12px;
+    color: var(--md-muted);
+    font-size: 13px;
+  }
+
+  /* Push the content so the sidebar sits beside it, not over it. */
+  body {
+    --mdfh-outline-w: 0px;
+  }
+  body[data-outline-width='narrow'] {
+    --mdfh-outline-w: 220px;
+  }
+  body[data-outline-width='default'] {
+    --mdfh-outline-w: 280px;
+  }
+  body[data-outline-width='medium'] {
+    --mdfh-outline-w: 340px;
+  }
+  body[data-outline-width='wide'] {
+    --mdfh-outline-w: 420px;
+  }
+  body.mdfh-has-outline-right #editor {
+    padding-right: var(--mdfh-outline-w);
+  }
+  body.mdfh-has-outline-left #editor {
+    padding-left: var(--mdfh-outline-w);
+  }
+
   
   .markdown-editor:focus {
     outline: none;

@@ -41,6 +41,7 @@ import {
 } from './features/imageDragDrop';
 import { toggleTocOverlay } from './features/tocOverlay';
 import { toggleCodeView, setAutoFormatDefault } from './features/codeView';
+import { toggleOutlineSidebar, setOutlineSidebarSettings } from './features/tocSidebar';
 import { toggleSearchOverlay } from './features/searchOverlay';
 import { showLinkDialog } from './features/linkDialog';
 import { processPasteContent, parseFencedCode } from './utils/pasteHandler';
@@ -1673,8 +1674,13 @@ if (document.readyState === 'loading') {
 }
 
 // Handle custom event for TOC toggle from toolbar button
+let outlineDisplay: 'overlay' | 'sidebar' = 'overlay';
+
 window.addEventListener('toggleTocOutline', () => {
-  if (editor) {
+  if (!editor) return;
+  if (outlineDisplay === 'sidebar') {
+    toggleOutlineSidebar(editor);
+  } else {
     toggleTocOverlay(editor);
     updateToolbarStates();
   }
@@ -1862,6 +1868,14 @@ function applyEditorSettings(message: Record<string, any>) {
   if (typeof message.codeViewAutoFormat === 'boolean') {
     setAutoFormatDefault(message.codeViewAutoFormat);
   }
+  if (message.outlineDisplay === 'overlay' || message.outlineDisplay === 'sidebar') {
+    outlineDisplay = message.outlineDisplay;
+  }
+  setOutlineSidebarSettings({
+    side: message.outlineSide,
+    defaultLevel: message.outlineDefaultLevel,
+    width: message.outlineWidth,
+  });
 }
 
 // Document width: applies markdownForHumans.display.documentWidth by toggling a

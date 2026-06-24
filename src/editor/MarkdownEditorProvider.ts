@@ -530,7 +530,11 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         e.affectsConfiguration('markdownForHumans.zoom') ||
         e.affectsConfiguration('markdownForHumans.display.editorTheme') ||
         e.affectsConfiguration('markdownForHumans.display.documentWidth') ||
-        e.affectsConfiguration('markdownForHumans.codeView.autoFormat')
+        e.affectsConfiguration('markdownForHumans.codeView.autoFormat') ||
+        e.affectsConfiguration('markdownForHumans.outline.display') ||
+        e.affectsConfiguration('markdownForHumans.outline.sidebar.side') ||
+        e.affectsConfiguration('markdownForHumans.outline.sidebar.defaultLevel') ||
+        e.affectsConfiguration('markdownForHumans.outline.sidebar.width')
       ) {
         const config = vscode.workspace.getConfiguration();
         const skipWarning = config.get<boolean>('markdownForHumans.imageResize.skipWarning', false);
@@ -564,6 +568,16 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           'markdownForHumans.codeView.autoFormat',
           false
         );
+        const outlineDisplay = config.get<string>('markdownForHumans.outline.display', 'overlay');
+        const outlineSide = config.get<string>('markdownForHumans.outline.sidebar.side', 'right');
+        const outlineDefaultLevel = config.get<string>(
+          'markdownForHumans.outline.sidebar.defaultLevel',
+          'all'
+        );
+        const outlineWidth = config.get<string>(
+          'markdownForHumans.outline.sidebar.width',
+          'default'
+        );
         const blankLineMode = this.getBlankLineMode();
         const editorTheme = this.getEditorTheme();
         const vscodeIsDark = this.isVscodeDark();
@@ -593,6 +607,10 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           zoom: zoom,
           documentWidth,
           codeViewAutoFormat,
+          outlineDisplay,
+          outlineSide,
+          outlineDefaultLevel,
+          outlineWidth,
           blankLineMode,
           editorTheme,
           vscodeIsDark,
@@ -714,6 +732,13 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       'markdownForHumans.codeView.autoFormat',
       false
     );
+    const outlineDisplay = config.get<string>('markdownForHumans.outline.display', 'overlay');
+    const outlineSide = config.get<string>('markdownForHumans.outline.sidebar.side', 'right');
+    const outlineDefaultLevel = config.get<string>(
+      'markdownForHumans.outline.sidebar.defaultLevel',
+      'all'
+    );
+    const outlineWidth = config.get<string>('markdownForHumans.outline.sidebar.width', 'default');
     const blankLineMode = this.getBlankLineMode();
     const editorTheme = this.getEditorTheme();
 
@@ -730,6 +755,10 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       zoom: zoom,
       documentWidth,
       codeViewAutoFormat,
+      outlineDisplay,
+      outlineSide,
+      outlineDefaultLevel,
+      outlineWidth,
       blankLineMode,
       editorTheme,
       vscodeIsDark: this.isVscodeDark(),

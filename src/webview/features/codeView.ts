@@ -1,25 +1,28 @@
 /**
  * Code view: an inline, editable raw-markdown view that replaces the rendered
  * WYSIWYG editor in place. It flows in the same framed content area as the live
- * view (it carries the `markdown-editor` class) and grows with the document so
- * the editor scrolls as a whole - it is not a nested scrollable container.
+ * view and grows with the document so the editor scrolls as a whole - it is not
+ * a nested scrollable container.
  *
- * The view is a plain visible textarea (monospace, themed). On exit, the edited
- * markdown is parsed back into the ProseMirror document. Syntax highlighting is
- * a deliberate follow-up.
+ * Editing + syntax highlighting are provided by CodeMirror 6 (markdown language,
+ * light/dark theme matching the editor appearance). On exit, the edited markdown
+ * is parsed back into the ProseMirror document.
  *
  * Cursor continuity: toggling preserves the section the user is in (heading
- * granularity). Entering anchors the textarea to the heading nearest the live
+ * granularity). Entering anchors the code cursor to the heading nearest the live
  * cursor; exiting scrolls the live view back to the heading nearest the code
- * cursor. The outline can also drive the code-view cursor via
- * focusHeadingInCodeView.
+ * cursor. The outline drives the code cursor via focusHeadingInCodeView.
  *
  * Format: a "Format markdown" checkbox tidies the source via the in-house
- * beautifier (table alignment, list/heading normalization, blank-line collapse)
- * on entry, and immediately when ticked. Default comes from the global setting
- * (markdownForHumans.codeView.autoFormat), overridable per editor.
+ * beautifier on entry, and immediately when ticked. Default comes from the
+ * global setting (markdownForHumans.codeView.autoFormat), overridable per editor.
  */
 import type { Editor } from '@tiptap/core';
+import { EditorView } from '@codemirror/view';
+import { EditorSelection } from '@codemirror/state';
+import { basicSetup } from 'codemirror';
+import { markdown as markdownLanguage } from '@codemirror/lang-markdown';
+import { oneDark } from '@codemirror/theme-one-dark';
 import { getEditorMarkdownForSync } from '../utils/markdownSerialization';
 import { buildOutlineFromEditor } from '../utils/outline';
 import { scrollToHeading } from '../utils/scrollToHeading';
@@ -27,7 +30,7 @@ import { beautifyMarkdown } from '../../shared/markdownBeautify';
 
 let active = false;
 let root: HTMLElement | null = null;
-let input: HTMLTextAreaElement | null = null;
+let view: EditorView | null = null;
 
 let autoFormatDefault = false;
 let autoFormatOverride: boolean | null = null;
@@ -56,17 +59,40 @@ function setToolbarActive(on: boolean): void {
   document.querySelector('.code-view-button')?.classList.toggle('active', on);
 }
 
-function autoGrow(): void {
-  if (!input) return;
-  input.style.height = 'auto';
-  input.style.height = `${input.scrollHeight}px`;
+function isDarkAppearance(): boolean {
+  const html = document.documentElement;
+  const body = document.body;
+  if (html.classList.contains('mdfh-force-dark') || body.classList.contains('mdfh-force-dark')) {
+    return true;
+  }
+  if (html.classList.contains('mdfh-force-light') || body.classList.contains('mdfh-force-light')) {
+    return false;
+  }
+  return body.classList.contains('vscode-dark') || body.classList.contains('vscode-high-contrast');
 }
 
-// --- Heading <-> position mapping (section-level cursor continuity) ---
+// Blend CodeMirror into the editor: transparent background, the editor font, and
+// grow-to-content so the page scrolls (no nested scrollbox).
+const blendTheme = EditorView.theme({
+  '&': { backgroundColor: 'transparent', color: 'var(--md-foreground)', height: 'auto' },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-scroller': {
+    overflow: 'visible',
+    fontFamily:
+      "var(--vscode-editor-font-family, 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace)",
+    fontSize: '13px',
+    lineHeight: '1.6',
+  },
+  '.cm-gutters': { backgroundColor: 'transparent', border: 'none', color: 'var(--md-muted)' },
+  '.cm-activeLine': { backgroundColor: 'transparent' },
+  '.cm-activeLineGutter': { backgroundColor: 'transparent' },
+});
 
-function headingLineOffset(markdown: string, text: string): number {
+// --- Heading <-> offset mapping (section-level cursor continuity) ---
+
+function headingLineOffset(doc: string, text: string): number {
   const target = text.trim();
-  const lines = markdown.split('\n');
+  const lines = doc.split('\n');
   let offset = 0;
   for (const line of lines) {
     const m = line.match(/^#{1,6}\s+(.*)$/);
@@ -76,8 +102,8 @@ function headingLineOffset(markdown: string, text: string): number {
   return -1;
 }
 
-function headingTextAtOrAbove(markdown: string, charIndex: number): string | null {
-  const lines = markdown.split('\n');
+function headingTextAtOrAbove(doc: string, charIndex: number): string | null {
+  const lines = doc.split('\n');
   let offset = 0;
   let last: string | null = null;
   for (const line of lines) {
@@ -102,20 +128,25 @@ function nearestHeadingTextFromEditor(editor: Editor): string | null {
 
 /** Move the code-view cursor to a heading and scroll it into view. */
 export function focusHeadingInCodeView(text: string): void {
-  if (!active || !input) return;
-  const idx = headingLineOffset(input.value, text);
+  if (!active || !view) return;
+  const idx = headingLineOffset(view.state.doc.toString(), text);
   if (idx < 0) return;
-  input.focus();
-  input.setSelectionRange(idx, idx);
-  const linesBefore = input.value.slice(0, idx).split('\n').length - 1;
-  const lineHeight = 13 * 1.6;
-  const inputTop = input.getBoundingClientRect().top + document.documentElement.scrollTop;
-  document.documentElement.scrollTop = Math.max(0, inputTop + linesBefore * lineHeight - 60);
+  view.focus();
+  view.dispatch({
+    selection: EditorSelection.cursor(idx),
+    effects: EditorView.scrollIntoView(idx, { y: 'start', yMargin: 60 }),
+  });
 }
 
-// --- Auto-format control ---
+// --- Format control ---
 
-function buildAutoFormatBar(): HTMLElement {
+function applyBeautify(): void {
+  if (!view) return;
+  const formatted = beautifyMarkdown(view.state.doc.toString());
+  view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: formatted } });
+}
+
+function buildFormatBar(): HTMLElement {
   const bar = document.createElement('div');
   bar.className = 'mdfh-code-actions';
 
@@ -131,10 +162,7 @@ function buildAutoFormatBar(): HTMLElement {
 
   checkbox.addEventListener('change', () => {
     autoFormatOverride = checkbox.checked;
-    if (checkbox.checked && input) {
-      input.value = beautifyMarkdown(input.value);
-      autoGrow();
-    }
+    if (checkbox.checked) applyBeautify();
   });
 
   label.appendChild(checkbox);
@@ -149,20 +177,27 @@ function buildAutoFormatBar(): HTMLElement {
   return bar;
 }
 
-function buildCodeView(markdown: string): HTMLElement {
+function buildCodeView(markdownText: string): HTMLElement {
   const container = document.createElement('div');
-  container.className = 'markdown-editor mdfh-code-view';
+  container.className = 'mdfh-code-view';
 
-  container.appendChild(buildAutoFormatBar());
+  container.appendChild(buildFormatBar());
 
-  const textarea = document.createElement('textarea');
-  textarea.className = 'mdfh-code-input';
-  textarea.spellcheck = false;
-  textarea.value = markdown;
-  textarea.addEventListener('input', autoGrow);
-  input = textarea;
+  const mount = document.createElement('div');
+  mount.className = 'mdfh-code-cm';
+  container.appendChild(mount);
 
-  container.appendChild(textarea);
+  view = new EditorView({
+    doc: markdownText,
+    extensions: [
+      basicSetup,
+      markdownLanguage(),
+      EditorView.lineWrapping,
+      blendTheme,
+      ...(isDarkAppearance() ? [oneDark] : []),
+    ],
+    parent: mount,
+  });
   return container;
 }
 
@@ -176,41 +211,40 @@ function enterCodeView(editor: Editor): void {
   if (!editorRoot || active) return;
 
   const anchorHeading = nearestHeadingTextFromEditor(editor);
-  let markdown = getEditorMarkdownForSync(editor, 'preserve');
+  let markdownText = getEditorMarkdownForSync(editor, 'preserve');
   if (autoFormatEnabled()) {
-    markdown = beautifyMarkdown(markdown);
+    markdownText = beautifyMarkdown(markdownText);
   }
 
   const editable = getEditorEditable();
   if (editable) editable.style.display = 'none';
 
-  root = buildCodeView(markdown);
+  root = buildCodeView(markdownText);
   editorRoot.appendChild(root);
   active = true;
-  autoGrow();
 
   if (anchorHeading) {
     focusHeadingInCodeView(anchorHeading);
   } else {
-    input?.focus();
-    input?.setSelectionRange(0, 0);
+    view?.focus();
   }
   setToolbarActive(true);
 }
 
 function exitCodeView(editor: Editor): void {
   if (!active) return;
-  const markdown = input?.value ?? '';
-  const anchorHeading = headingTextAtOrAbove(markdown, input?.selectionStart ?? 0);
+  const markdownText = view?.state.doc.toString() ?? '';
+  const anchorHeading = headingTextAtOrAbove(markdownText, view?.state.selection.main.head ?? 0);
 
+  view?.destroy();
+  view = null;
   root?.remove();
   root = null;
-  input = null;
 
   const editable = getEditorEditable();
   if (editable) editable.style.display = '';
 
-  editor.commands.setContent(markdown, { contentType: 'markdown' });
+  editor.commands.setContent(markdownText, { contentType: 'markdown' });
   active = false;
   setToolbarActive(false);
 

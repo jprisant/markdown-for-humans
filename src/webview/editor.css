@@ -193,8 +193,14 @@
   body.mdfh-width-wide { --md-doc-width: 1100px; }
   body.mdfh-width-full { --md-doc-width: none; }
 
-  /* Code view: inline raw-markdown editing. A transparent textarea over a
-     highlighted <pre> mirror. Flows in the content area; the page scrolls. */
+  /* Code view: inline raw-markdown editing via CodeMirror. Flows in the framed
+     content area and grows with the document; the page scrolls. */
+  .mdfh-code-view {
+    margin: 0 auto;
+    max-width: var(--md-doc-width, 760px);
+    padding: 24px 56px 72px;
+    min-height: 100vh;
+  }
   .mdfh-code-view .mdfh-code-wrap {
     position: relative;
   }

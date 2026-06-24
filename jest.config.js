@@ -32,6 +32,8 @@ module.exports = {
     moduleNameMapper: {
         '^vscode$': '<rootDir>/src/__mocks__/vscode.ts',
         '^mermaid$': '<rootDir>/src/__mocks__/mermaid.ts',
+        '^codemirror$': '<rootDir>/src/__mocks__/codemirror.ts',
+        '^@codemirror/.*$': '<rootDir>/src/__mocks__/codemirror.ts',
         '\\.(css|less|scss)$': '<rootDir>/src/__mocks__/styleMock.ts'
     },
     setupFiles: ['<rootDir>/src/__tests__/setup.ts'],

@@ -41,11 +41,18 @@ export function createTocOverlay(editor: Editor): HTMLElement {
   header.className = 'toc-overlay-header';
   header.innerHTML = `
     <h2 class="toc-overlay-title">Document Outline</h2>
-    <button class="toc-overlay-close" aria-label="Close outline" title="Close (Esc)">×</button>
+    <div class="toc-overlay-actions">
+      <button class="toc-overlay-dock" title="Dock as sidebar">Sidebar</button>
+      <button class="toc-overlay-close" aria-label="Close outline" title="Close (Esc)">×</button>
+    </div>
   `;
 
   const closeBtn = header.querySelector('.toc-overlay-close') as HTMLElement;
   closeBtn.onclick = () => hideTocOverlay(editor);
+
+  const dockBtn = header.querySelector('.toc-overlay-dock') as HTMLElement;
+  dockBtn.onclick = () =>
+    window.dispatchEvent(new CustomEvent('switchOutlineMode', { detail: { to: 'sidebar' } }));
 
   // Create list container
   const listContainer = document.createElement('div');

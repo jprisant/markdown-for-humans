@@ -39,9 +39,15 @@ import {
   hasPendingImageSaves,
   getPendingImageCount,
 } from './features/imageDragDrop';
-import { toggleTocOverlay } from './features/tocOverlay';
+import { toggleTocOverlay, showTocOverlay, hideTocOverlay } from './features/tocOverlay';
 import { toggleCodeView, setAutoFormatDefault } from './features/codeView';
-import { toggleOutlineSidebar, setOutlineSidebarSettings } from './features/tocSidebar';
+import {
+  toggleOutlineSidebar,
+  setOutlineSidebarSettings,
+  showOutlineSidebar,
+  hideOutlineSidebar,
+  refreshOutlineSidebar,
+} from './features/tocSidebar';
 import { toggleSearchOverlay } from './features/searchOverlay';
 import { showLinkDialog } from './features/linkDialog';
 import { processPasteContent, parseFencedCode } from './utils/pasteHandler';
@@ -641,6 +647,7 @@ function initializeEditor(initialContent: string) {
           const markdown = getEditorMarkdownForSync(editor, blankLineMode);
           debouncedUpdate(markdown);
           scheduleOutlineUpdate();
+          refreshOutlineSidebar(editor);
         } catch (error) {
           console.error('[MD4H] Error in onUpdate:', error);
         }
@@ -1683,6 +1690,21 @@ window.addEventListener('toggleTocOutline', () => {
   } else {
     toggleTocOverlay(editor);
     updateToolbarStates();
+  }
+});
+
+// CTA on the overlay/sidebar to switch display modes (session-runtime).
+window.addEventListener('switchOutlineMode', (event: Event) => {
+  if (!editor) return;
+  const to = (event as CustomEvent).detail?.to;
+  if (to === 'sidebar') {
+    outlineDisplay = 'sidebar';
+    hideTocOverlay(editor, false);
+    showOutlineSidebar(editor);
+  } else {
+    outlineDisplay = 'overlay';
+    hideOutlineSidebar();
+    showTocOverlay(editor);
   }
 });
 

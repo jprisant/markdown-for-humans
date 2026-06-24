@@ -226,16 +226,32 @@
     overflow: hidden;
   }
   .mdfh-code-input {
-    position: relative;
     display: block;
     width: 100%;
     min-height: 60vh;
-    overflow: hidden;
-    resize: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
     outline: none;
+    resize: none;
+    overflow: hidden;
     background: transparent;
-    color: transparent;
+    color: var(--md-foreground);
     caret-color: var(--md-foreground);
+    font-family: var(
+      --vscode-editor-font-family,
+      'SFMono-Regular',
+      Consolas,
+      'Liberation Mono',
+      Menlo,
+      monospace
+    );
+    font-size: 13px;
+    line-height: 1.6;
+    tab-size: 2;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
   }
   .mdfh-tok-head {
     color: var(--vscode-textLink-foreground, var(--md-foreground));
@@ -317,8 +333,28 @@
     align-items: center;
     justify-content: space-between;
     padding: 10px 12px;
-    margin-top: 44px;
     border-bottom: 1px solid var(--vscode-editorWidget-border, var(--md-border));
+  }
+  .mdfh-outline-actions,
+  .toc-overlay-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mdfh-outline-popout,
+  .toc-overlay-dock {
+    background: transparent;
+    border: 1px solid var(--vscode-panel-border, var(--md-border));
+    color: var(--md-muted);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .mdfh-outline-popout:hover,
+  .toc-overlay-dock:hover {
+    background: var(--md-hover-bg);
+    color: var(--md-foreground);
   }
   .mdfh-outline-title {
     font-weight: 600;

@@ -175,7 +175,7 @@
     word-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    margin: 10px 30px;
+    margin: 0 auto; max-width: var(--md-doc-width, 760px); padding: 24px 56px 72px;
   }
   
   .markdown-editor .ProseMirror {
@@ -186,6 +186,12 @@
   .markdown-editor {
     overflow-x: visible;
   }
+
+  /* Document width (markdownForHumans.display.documentWidth). Default 760px via the
+     var fallback on .markdown-editor; body class overrides per setting. */
+  body.mdfh-width-standard { --md-doc-width: 760px; }
+  body.mdfh-width-wide { --md-doc-width: 1100px; }
+  body.mdfh-width-full { --md-doc-width: none; }
 
   
   .markdown-editor:focus {

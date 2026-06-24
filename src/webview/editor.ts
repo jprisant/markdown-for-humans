@@ -1844,6 +1844,21 @@ function applyEditorSettings(message: Record<string, any>) {
           document.body.classList.contains('vscode-high-contrast');
     applyThemeOverride(message.editorTheme, vscodeIsDark);
   }
+  if (
+    message.documentWidth === 'standard' ||
+    message.documentWidth === 'wide' ||
+    message.documentWidth === 'full'
+  ) {
+    applyDocumentWidth(message.documentWidth);
+  }
+}
+
+// Document width: applies markdownForHumans.display.documentWidth by toggling a
+// body class. The CSS maps each class to a --md-doc-width max-width.
+function applyDocumentWidth(width: 'standard' | 'wide' | 'full'): void {
+  const classes = document.body.classList;
+  classes.remove('mdfh-width-standard', 'mdfh-width-wide', 'mdfh-width-full');
+  classes.add(`mdfh-width-${width}`);
 }
 
 // Handle export document from toolbar button

@@ -40,6 +40,7 @@ import {
   getPendingImageCount,
 } from './features/imageDragDrop';
 import { toggleTocOverlay } from './features/tocOverlay';
+import { toggleCodeView } from './features/codeView';
 import { toggleSearchOverlay } from './features/searchOverlay';
 import { showLinkDialog } from './features/linkDialog';
 import { processPasteContent, parseFencedCode } from './utils/pasteHandler';
@@ -1725,6 +1726,13 @@ window.addEventListener('copyAiContextRef', () => {
 window.addEventListener('openSourceView', () => {
   console.log('[MD4H] Opening source view...');
   vscode.postMessage({ type: 'openSourceView' });
+});
+
+// Handle in-editor code/live toggle from toolbar button.
+window.addEventListener('toggleCodeView', () => {
+  if (editor) {
+    toggleCodeView(editor);
+  }
 });
 
 // Handle settings button from toolbar -> open VS Code settings UI

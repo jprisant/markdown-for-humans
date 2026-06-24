@@ -587,6 +587,17 @@ export function createFormattingToolbar(editor: Editor): HTMLElement {
       isActive: () => false,
       className: 'source-button',
     },
+    {
+      type: 'button',
+      label: 'Code',
+      title: 'Toggle code / live edit',
+      icon: { name: 'file-code', fallback: '</>' },
+      action: () => {
+        window.dispatchEvent(new CustomEvent('toggleCodeView'));
+      },
+      isActive: () => false,
+      className: 'code-view-button',
+    },
     { type: 'separator' },
     {
       type: 'button',

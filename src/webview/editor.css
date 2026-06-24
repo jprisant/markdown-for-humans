@@ -257,6 +257,28 @@
   .mdfh-tok-punct {
     color: var(--md-muted);
   }
+  .mdfh-code-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .mdfh-autoformat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 10px;
+    border: 1px solid var(--vscode-panel-border, var(--md-border));
+    border-radius: 6px;
+    color: var(--md-foreground);
+  }
+  .mdfh-autoformat input {
+    accent-color: var(--vscode-button-background);
+    cursor: pointer;
+  }
 
   
   .markdown-editor:focus {

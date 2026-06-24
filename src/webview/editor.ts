@@ -40,7 +40,7 @@ import {
   getPendingImageCount,
 } from './features/imageDragDrop';
 import { toggleTocOverlay } from './features/tocOverlay';
-import { toggleCodeView } from './features/codeView';
+import { toggleCodeView, setAutoFormatDefault } from './features/codeView';
 import { toggleSearchOverlay } from './features/searchOverlay';
 import { showLinkDialog } from './features/linkDialog';
 import { processPasteContent, parseFencedCode } from './utils/pasteHandler';
@@ -1858,6 +1858,9 @@ function applyEditorSettings(message: Record<string, any>) {
     message.documentWidth === 'full'
   ) {
     applyDocumentWidth(message.documentWidth);
+  }
+  if (typeof message.codeViewAutoFormat === 'boolean') {
+    setAutoFormatDefault(message.codeViewAutoFormat);
   }
 }
 

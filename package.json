@@ -265,6 +265,11 @@
           "default": "standard",
           "markdownDescription": "Controls the editor content width. **Standard** and **Wide** center the content at a fixed measure; **100%** fills the available width (within the editor padding). Applies to both the live and code views.",
           "scope": "application"
+        },
+        "markdownForHumans.codeView.autoFormat": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "When enabled, the code view's **Auto-format** checkbox starts on: the markdown source is tidied (table alignment, bullet/heading normalization, blank-line collapsing) when you enter the code view. Override it per document with the checkbox."
         }
       }
     }

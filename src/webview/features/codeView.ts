@@ -7,9 +7,16 @@
  * Editing happens in a transparent textarea layered over a highlighted <pre>
  * mirror (see markdownHighlight). On exit, the edited markdown is parsed back
  * into the ProseMirror document.
+ *
+ * Auto-format: an "Auto-format" checkbox tidies the source via the in-house
+ * beautifier. Its initial state comes from the global setting
+ * (markdownForHumans.codeView.autoFormat) and can be overridden per editor.
+ * While enabled, the source is beautified on entry to the code view; checking
+ * the box beautifies immediately.
  */
 import type { Editor } from '@tiptap/core';
 import { getEditorMarkdownForSync } from '../utils/markdownSerialization';
+import { beautifyMarkdown } from '../../shared/markdownBeautify';
 import { highlightMarkdown } from './markdownHighlight';
 
 let active = false;
@@ -17,8 +24,21 @@ let root: HTMLElement | null = null;
 let input: HTMLTextAreaElement | null = null;
 let highlight: HTMLElement | null = null;
 
+// Auto-format: per-editor override on top of the global setting default.
+let autoFormatDefault = false;
+let autoFormatOverride: boolean | null = null;
+
 export function isCodeViewActive(): boolean {
   return active;
+}
+
+/** Set the default Auto-format state from the global setting. */
+export function setAutoFormatDefault(on: boolean): void {
+  autoFormatDefault = on;
+}
+
+function autoFormatEnabled(): boolean {
+  return autoFormatOverride ?? autoFormatDefault;
 }
 
 export function toggleCodeView(editor: Editor): void {
@@ -45,9 +65,40 @@ function autoGrow(): void {
   input.style.height = `${input.scrollHeight}px`;
 }
 
+function buildAutoFormatBar(): HTMLElement {
+  const bar = document.createElement('div');
+  bar.className = 'mdfh-code-actions';
+
+  const label = document.createElement('label');
+  label.className = 'mdfh-autoformat';
+
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = autoFormatEnabled();
+
+  const text = document.createElement('span');
+  text.textContent = 'Auto-format';
+
+  checkbox.addEventListener('change', () => {
+    autoFormatOverride = checkbox.checked;
+    if (checkbox.checked && input) {
+      input.value = beautifyMarkdown(input.value);
+      syncHighlight();
+      autoGrow();
+    }
+  });
+
+  label.appendChild(checkbox);
+  label.appendChild(text);
+  bar.appendChild(label);
+  return bar;
+}
+
 function buildCodeView(markdown: string): HTMLElement {
   const container = document.createElement('div');
   container.className = 'markdown-editor mdfh-code-view';
+
+  container.appendChild(buildAutoFormatBar());
 
   const wrap = document.createElement('div');
   wrap.className = 'mdfh-code-wrap';
@@ -84,7 +135,11 @@ function enterCodeView(editor: Editor): void {
   const editorRoot = document.querySelector('#editor') as HTMLElement | null;
   if (!editorRoot || active) return;
 
-  const markdown = getEditorMarkdownForSync(editor, 'preserve');
+  let markdown = getEditorMarkdownForSync(editor, 'preserve');
+  if (autoFormatEnabled()) {
+    markdown = beautifyMarkdown(markdown);
+  }
+
   const editable = getEditorEditable();
   if (editable) editable.style.display = 'none';
 

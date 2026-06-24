@@ -529,7 +529,8 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         e.affectsConfiguration('markdownForHumans.paragraph.spacingAfter') ||
         e.affectsConfiguration('markdownForHumans.zoom') ||
         e.affectsConfiguration('markdownForHumans.display.editorTheme') ||
-        e.affectsConfiguration('markdownForHumans.display.documentWidth')
+        e.affectsConfiguration('markdownForHumans.display.documentWidth') ||
+        e.affectsConfiguration('markdownForHumans.codeView.autoFormat')
       ) {
         const config = vscode.workspace.getConfiguration();
         const skipWarning = config.get<boolean>('markdownForHumans.imageResize.skipWarning', false);
@@ -559,6 +560,10 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           'markdownForHumans.display.documentWidth',
           'standard'
         );
+        const codeViewAutoFormat = config.get<boolean>(
+          'markdownForHumans.codeView.autoFormat',
+          false
+        );
         const blankLineMode = this.getBlankLineMode();
         const editorTheme = this.getEditorTheme();
         const vscodeIsDark = this.isVscodeDark();
@@ -587,6 +592,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           paragraphSpacingAfter: paragraphSpacingAfter,
           zoom: zoom,
           documentWidth,
+          codeViewAutoFormat,
           blankLineMode,
           editorTheme,
           vscodeIsDark,
@@ -704,6 +710,10 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       'markdownForHumans.display.documentWidth',
       'standard'
     );
+    const codeViewAutoFormat = config.get<boolean>(
+      'markdownForHumans.codeView.autoFormat',
+      false
+    );
     const blankLineMode = this.getBlankLineMode();
     const editorTheme = this.getEditorTheme();
 
@@ -719,6 +729,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       paragraphSpacingAfter: paragraphSpacingAfter,
       zoom: zoom,
       documentWidth,
+      codeViewAutoFormat,
       blankLineMode,
       editorTheme,
       vscodeIsDark: this.isVscodeDark(),

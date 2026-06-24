@@ -211,6 +211,7 @@ describe('MarkdownEditorProvider undo/redo safety', () => {
       paragraphSpacingAfter: 0,
       zoom: 100,
       documentWidth: 'standard',
+      codeViewAutoFormat: false,
       editorTheme: 'vscode',
       vscodeIsDark: true,
     });
@@ -257,6 +258,7 @@ describe('MarkdownEditorProvider undo/redo safety', () => {
       paragraphSpacingAfter: 0,
       zoom: 100,
       documentWidth: 'standard',
+      codeViewAutoFormat: false,
       editorTheme: 'vscode',
       vscodeIsDark: true,
     });

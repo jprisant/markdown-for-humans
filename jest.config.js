@@ -34,6 +34,7 @@ module.exports = {
         '^mermaid$': '<rootDir>/src/__mocks__/mermaid.ts',
         '^codemirror$': '<rootDir>/src/__mocks__/codemirror.ts',
         '^@codemirror/.*$': '<rootDir>/src/__mocks__/codemirror.ts',
+        '^@lezer/.*$': '<rootDir>/src/__mocks__/codemirror.ts',
         '\\.(css|less|scss)$': '<rootDir>/src/__mocks__/styleMock.ts'
     },
     setupFiles: ['<rootDir>/src/__tests__/setup.ts'],

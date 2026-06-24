@@ -15,6 +15,16 @@ export const EditorSelection = {
   cursor: (_pos: number) => ({}),
 };
 
+export const HighlightStyle = {
+  define: (_specs: unknown): unknown[] => [],
+};
+
+export function syntaxHighlighting(_style: unknown): unknown[] {
+  return [];
+}
+
+export const tags: Record<string, unknown> = new Proxy({}, { get: () => ({}) });
+
 export class EditorView {
   static theme(_spec: unknown): unknown[] {
     return [];

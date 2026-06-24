@@ -23,6 +23,8 @@ import { EditorSelection } from '@codemirror/state';
 import { basicSetup } from 'codemirror';
 import { markdown as markdownLanguage } from '@codemirror/lang-markdown';
 import { oneDark } from '@codemirror/theme-one-dark';
+import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
+import { tags as t } from '@lezer/highlight';
 import { getEditorMarkdownForSync } from '../utils/markdownSerialization';
 import { buildOutlineFromEditor } from '../utils/outline';
 import { scrollToHeading } from '../utils/scrollToHeading';
@@ -87,6 +89,38 @@ const blendTheme = EditorView.theme({
   '.cm-activeLine': { backgroundColor: 'transparent' },
   '.cm-activeLineGutter': { backgroundColor: 'transparent' },
 });
+
+// Vivid markdown syntax highlighting. CodeMirror's default light style is too
+// muted (markdown only got structural bold), so map the markdown tags to real
+// colors. Headings are colored (not bold/scaled); bold/italic are kept but
+// uncolored, matching a clean syntax theme.
+const HEADING_TAGS = [
+  t.heading,
+  t.heading1,
+  t.heading2,
+  t.heading3,
+  t.heading4,
+  t.heading5,
+  t.heading6,
+];
+const lightHighlight = HighlightStyle.define([
+  { tag: HEADING_TAGS, color: '#0a66c2', fontWeight: 'normal' },
+  { tag: t.strong, fontWeight: 'bold' },
+  { tag: t.emphasis, fontStyle: 'italic' },
+  { tag: [t.link, t.url], color: '#0a8a6f' },
+  { tag: t.monospace, color: '#b5651d' },
+  { tag: t.list, color: '#0a66c2' },
+  { tag: t.quote, color: '#4a8a3a' },
+]);
+const darkHighlight = HighlightStyle.define([
+  { tag: HEADING_TAGS, color: '#4ea1ff', fontWeight: 'normal' },
+  { tag: t.strong, fontWeight: 'bold' },
+  { tag: t.emphasis, fontStyle: 'italic' },
+  { tag: [t.link, t.url], color: '#4ec9b0' },
+  { tag: t.monospace, color: '#ce9178' },
+  { tag: t.list, color: '#569cd6' },
+  { tag: t.quote, color: '#6a9955' },
+]);
 
 // --- Heading <-> offset mapping (section-level cursor continuity) ---
 
@@ -187,6 +221,7 @@ function buildCodeView(markdownText: string): HTMLElement {
   mount.className = 'mdfh-code-cm';
   container.appendChild(mount);
 
+  const dark = isDarkAppearance();
   view = new EditorView({
     doc: markdownText,
     extensions: [
@@ -194,7 +229,8 @@ function buildCodeView(markdownText: string): HTMLElement {
       markdownLanguage(),
       EditorView.lineWrapping,
       blendTheme,
-      ...(isDarkAppearance() ? [oneDark] : []),
+      ...(dark ? [oneDark] : []),
+      syntaxHighlighting(dark ? darkHighlight : lightHighlight),
     ],
     parent: mount,
   });

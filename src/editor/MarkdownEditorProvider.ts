@@ -889,6 +889,13 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           '@ext:concretio.markdown-for-humans'
         );
         break;
+      case 'updateSetting':
+        if (typeof message.key === 'string') {
+          void vscode.workspace
+            .getConfiguration()
+            .update(message.key, message.value, vscode.ConfigurationTarget.Global);
+        }
+        break;
       case 'toggleTheme':
         void this.handleToggleTheme();
         break;

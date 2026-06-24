@@ -41,6 +41,7 @@ import {
 } from './features/imageDragDrop';
 import { toggleTocOverlay, showTocOverlay, hideTocOverlay } from './features/tocOverlay';
 import { toggleCodeView, setAutoFormatDefault } from './features/codeView';
+import { toggleSettingsSidebar, setSettingsSnapshot } from './features/settingsSidebar';
 import {
   toggleOutlineSidebar,
   setOutlineSidebarSettings,
@@ -1768,6 +1769,19 @@ window.addEventListener('openExtensionSettings', () => {
   vscode.postMessage({ type: 'openExtensionSettings' });
 });
 
+// Toolbar gear -> open/close the in-editor settings sidebar.
+window.addEventListener('toggleSettingsSidebar', () => {
+  toggleSettingsSidebar();
+});
+
+// A settings control changed -> write the VS Code setting (re-applies live).
+window.addEventListener('updateSetting', (event: Event) => {
+  const detail = (event as CustomEvent).detail;
+  if (detail && typeof detail.key === 'string') {
+    vscode.postMessage({ type: 'updateSetting', key: detail.key, value: detail.value });
+  }
+});
+
 // Handle theme toggle button from toolbar -> flip the global editorTheme setting.
 // The extension computes the opposite of the currently effective theme and
 // writes it back, which re-themes every open editor via settingsUpdate.
@@ -1851,6 +1865,7 @@ function applyThemeOverride(setting: EditorThemeSetting, vscodeIsDark: boolean) 
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function applyEditorSettings(message: Record<string, any>) {
+  setSettingsSnapshot(message);
   if (typeof message.paragraphSpacingBefore === 'number') {
     document.documentElement.style.setProperty(
       '--md-paragraph-spacing-before',

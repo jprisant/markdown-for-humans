@@ -662,11 +662,11 @@ export function createFormattingToolbar(editor: Editor): HTMLElement {
     },
     {
       type: 'button',
-      label: 'Export settings',
-      title: 'Export settings',
+      label: 'Settings',
+      title: 'Markdown for Humans settings',
       icon: { name: 'gear', fallback: '⚙' },
       action: () => {
-        window.dispatchEvent(new CustomEvent('openExtensionSettings'));
+        window.dispatchEvent(new CustomEvent('toggleSettingsSidebar'));
       },
       isActive: () => false,
       className: 'settings-button',

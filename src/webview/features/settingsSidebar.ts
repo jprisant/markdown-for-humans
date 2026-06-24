@@ -261,12 +261,14 @@ function show(): void {
   const body = panel?.querySelector('.mdfh-settings-body') as HTMLElement | null;
   if (body) renderBody(body);
   panel?.classList.add('visible');
+  document.body.classList.add('mdfh-has-settings');
   positionBelowToolbar();
 }
 
 function hide(): void {
   visible = false;
   panel?.classList.remove('visible');
+  document.body.classList.remove('mdfh-has-settings');
 }
 
 export function toggleSettingsSidebar(): void {

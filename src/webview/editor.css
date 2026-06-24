@@ -275,9 +275,14 @@
   }
   .mdfh-code-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 6px 12px;
     margin-bottom: 12px;
+  }
+  .mdfh-code-hint {
+    font-size: 12px;
+    color: var(--md-muted);
   }
   .mdfh-autoformat {
     display: inline-flex;
@@ -463,6 +468,9 @@
   }
   .mdfh-settings-sidebar.visible {
     display: flex;
+  }
+  body.mdfh-has-settings #editor {
+    padding-right: 320px;
   }
   .mdfh-settings-header {
     display: flex;

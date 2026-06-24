@@ -7,6 +7,7 @@
 import { Editor } from '@tiptap/core';
 import { buildOutlineFromEditor } from '../utils/outline';
 import { scrollToHeading } from '../utils/scrollToHeading';
+import { isCodeViewActive, focusHeadingInCodeView } from './codeView';
 
 /**
  * TOC Overlay state
@@ -116,14 +117,14 @@ function renderTocList(editor: Editor, listContainer: HTMLElement): void {
 
     // Handle click to navigate
     item.onclick = () => {
-      navigateToHeading(editor, entry.pos);
+      navigateToHeading(editor, entry);
     };
 
     // Handle Enter key
     item.onkeydown = (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        navigateToHeading(editor, entry.pos);
+        navigateToHeading(editor, entry);
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         const nextItem = listContainer.children[index + 1] as HTMLElement;
@@ -142,9 +143,13 @@ function renderTocList(editor: Editor, listContainer: HTMLElement): void {
 /**
  * Navigate to a heading position
  */
-function navigateToHeading(editor: Editor, pos: number): void {
+function navigateToHeading(editor: Editor, entry: { pos: number; text: string }): void {
   hideTocOverlay(editor, false);
-  scrollToHeading(editor, pos);
+  if (isCodeViewActive()) {
+    focusHeadingInCodeView(entry.text);
+  } else {
+    scrollToHeading(editor, entry.pos);
+  }
 }
 
 /**

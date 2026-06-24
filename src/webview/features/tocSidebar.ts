@@ -11,6 +11,7 @@ import { Editor } from '@tiptap/core';
 import { buildOutlineFromEditor, type OutlineEntry } from '../utils/outline';
 import { buildOutlineTree, type OutlineNode } from '../utils/outlineTree';
 import { scrollToHeading } from '../utils/scrollToHeading';
+import { isCodeViewActive, focusHeadingInCodeView } from './codeView';
 
 type Side = 'left' | 'right';
 type DefaultLevel = 'all' | 'h2' | 'h3' | 'h4';
@@ -66,7 +67,7 @@ function applyChrome(): void {
 }
 
 function outlineSignature(entries: OutlineEntry[]): string {
-  return entries.map((e) => `${e.level}${e.text}`).join('');
+  return entries.map(e => `${e.level}${e.text}`).join('');
 }
 
 function renderNode(editor: Editor, node: OutlineNode, container: HTMLElement): void {
@@ -84,7 +85,13 @@ function renderNode(editor: Editor, node: OutlineNode, container: HTMLElement): 
   const label = document.createElement('button');
   label.className = 'mdfh-outline-label';
   label.textContent = node.entry.text || '(Untitled)';
-  label.onclick = () => scrollToHeading(editor, node.entry.pos);
+  label.onclick = () => {
+    if (isCodeViewActive()) {
+      focusHeadingInCodeView(node.entry.text);
+    } else {
+      scrollToHeading(editor, node.entry.pos);
+    }
+  };
 
   row.appendChild(toggle);
   row.appendChild(label);
@@ -93,7 +100,7 @@ function renderNode(editor: Editor, node: OutlineNode, container: HTMLElement): 
   const childWrap = document.createElement('div');
   childWrap.className = 'mdfh-outline-children';
   if (collapsed) childWrap.style.display = 'none';
-  node.children.forEach((child) => renderNode(editor, child, childWrap));
+  node.children.forEach(child => renderNode(editor, child, childWrap));
   container.appendChild(childWrap);
 
   if (hasChildren) {
@@ -116,7 +123,7 @@ function render(editor: Editor): void {
     list.innerHTML = '<div class="mdfh-outline-empty">No headings yet.</div>';
     return;
   }
-  tree.forEach((node) => renderNode(editor, node, list));
+  tree.forEach(node => renderNode(editor, node, list));
 }
 
 /**

@@ -176,6 +176,28 @@ Customize the editor behavior through VS Code settings. Access via `Ctrl+,` (Set
   - `Always use a light theme` / `Always use a dark theme` keep the editor light or dark regardless of VS Code. When your active VS Code theme already matches the chosen appearance the editor uses that real theme; otherwise it falls back to a built-in light or dark theme.
   - The light/dark toggle button at the end of the editor toolbar switches between light and dark and applies to all open editors.
 
+- **`markdownForHumans.display.documentWidth`** (default: `"standard"`)
+  - Controls the editor content width. `Standard` and `Wide` center the content at a fixed measure; `100%` fills the available width. Applies to both the live and code views.
+
+### Code View Settings
+
+- **`markdownForHumans.codeView.autoFormat`** (default: `false`)
+  - When enabled, the code view's **Auto-format** checkbox starts on: the markdown source is tidied (table alignment, bullet and heading normalization, blank-line collapsing) when you enter the code view. Override it per document with the checkbox.
+
+### Outline Settings
+
+- **`markdownForHumans.outline.display`** (default: `"overlay"`)
+  - How the outline is shown when toggled from the toolbar: `Overlay` (a modal) or `Sidebar` (docked beside the content).
+
+- **`markdownForHumans.outline.sidebar.side`** (default: `"right"`)
+  - Which side the outline sidebar docks on (sidebar mode).
+
+- **`markdownForHumans.outline.sidebar.defaultLevel`** (default: `"all"`)
+  - Deepest heading level shown by default in the outline sidebar. Deeper headings stay reachable by expanding.
+
+- **`markdownForHumans.outline.sidebar.width`** (default: `"default"`)
+  - Width of the outline sidebar: Default, Narrow, Medium, or Wide.
+
 ---
 
 ## More Features
@@ -196,13 +218,21 @@ Customize the editor behavior through VS Code settings. Access via `Ctrl+,` (Set
 
 ![Document Outline](https://raw.githubusercontent.com/concretios/markdown-for-humans/4bf7defb6a3e7ee56b34e6dd9dc0a55e471740ec/marketplace-assets/gifs/outline_feature_with_sidebar_display.gif)
 
-*Navigate your document quickly with sidebar outline showing all headings for instant access.*
+*Navigate your document quickly with an outline you can show as a modal overlay or dock as a sidebar, with side, depth, and width options and expand/collapse.*
 
 ### GitHub Alerts
 
 ![GitHub Alerts](https://raw.githubusercontent.com/concretios/markdown-for-humans/4bf7defb6a3e7ee56b34e6dd9dc0a55e471740ec/marketplace-assets/gifs/github_alerts.gif)
 
 *Create beautiful GitHub-style alert boxes for notes, warnings, tips, and important information.*
+
+### Code and Live Views
+
+*Toggle between the visual editor and a syntax-highlighted raw markdown view from the toolbar. The code view flows inline with the document and offers an optional Auto-format that tidies your markdown on entry and on save.*
+
+### In-Editor Settings
+
+*Open a docked settings panel from the toolbar to adjust display and behavior options as live controls, applied immediately with no reload.*
 
 ---
 
@@ -219,6 +249,10 @@ Markdown for Humans includes everything you need for a modern writing experience
 - **Document outline** with sidebar navigation for quick heading access
 - **Theme support** for Light, Dark, and System themes (inherits your VS Code theme)
 - **Word count and reading time** to track your writing progress
+- **Code and live views** with a toolbar toggle, CodeMirror syntax highlighting, and optional auto-format
+- **In-editor settings sidebar** for live, no-reload configuration
+- **Outline as overlay or sidebar** with side, depth, and width options
+- **Document width** control (Standard, Wide, or 100%)
 
 [Full feature list → Wiki](https://github.com/concretios/markdown-for-humans/wiki)
 

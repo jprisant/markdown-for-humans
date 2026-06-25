@@ -10,6 +10,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### What's New
 
+#### Code and Live Views
+Toggle any document between the visual editor and a raw markdown view without leaving the pane:
+- A new toolbar button, to the right of "Open source view", switches between the live WYSIWYG view and an in-editor code view
+- The code view renders inline in the content area and scrolls with the document, matching the live view
+- Syntax highlighting in the code view via CodeMirror 6, with vivid light and dark markdown themes
+- Optional **Auto-format**: a per-document checkbox tidies the markdown (table alignment, bullet and heading normalization, blank-line collapsing) on entry to the code view and on save. Its starting state comes from the new `markdownForHumans.codeView.autoFormat` setting
+- The toolbar now wraps to multiple rows on narrow viewports instead of clipping controls
+
+#### In-Editor Settings Sidebar
+A toolbar button opens a docked settings panel:
+- Adjust the extension's display and behavior settings as live controls, without opening VS Code Settings
+- Changes write to VS Code configuration and re-apply immediately with live preview, no reload
+
+#### Outline Display Modes
+The document outline can now dock as a sidebar instead of only an overlay:
+- New `markdownForHumans.outline.display` setting: Overlay (modal, the existing behavior) or Sidebar
+- Sidebar options for which side it docks on (`markdownForHumans.outline.sidebar.side`), the deepest heading level shown by default (`markdownForHumans.outline.sidebar.defaultLevel`), and width presets (`markdownForHumans.outline.sidebar.width`)
+- The sidebar supports expand and collapse, and clicking a heading jumps to it
+
+#### Document Width
+Control the editor content width:
+- New `markdownForHumans.display.documentWidth` setting: Standard (a centered reading column), Wide (a wider centered column), or 100% (fills the editor width)
+- Applies to both the live and code views
+
+#### Editor Page Frame
+The editor content now has symmetric horizontal padding and a theme-derived background:
+- Dark mode uses the active theme's editor-background token instead of a hardcoded color
+- The padding and background hold across all three editor-theme override modes (Follow VS Code, Always light, Always dark)
+
 #### Editor Theme Override
 Choose the editor's color theme independently of the rest of VS Code:
 - New `markdownForHumans.display.editorTheme` setting: Follow VS Code theme (default), Always use a light theme, or Always use a dark theme

@@ -1,0 +1,24 @@
+# Normalize line endings.
+#
+# Git's core.autocrlf defaults to true on Windows, so without this file a
+# Windows checkout converts every text file to CRLF. Prettier runs with its
+# default endOfLine of "lf", so eslint then reports a prettier/prettier error on
+# every line of every file (44k+ across the repo). Because lint is the first
+# step of both `npm run precommit` and `npm run validate`, neither script can
+# reach the tests on Windows.
+#
+# Nearly all files are already stored as LF, so this mostly just ensures the
+# working tree matches. The one exception is jest.config.js, which was committed
+# with CRLF; `git add --renormalize .` converts it here.
+* text=auto eol=lf
+
+# Never normalize binaries.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.ttf  binary
+*.woff binary
+*.woff2 binary
+*.vsix binary

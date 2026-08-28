@@ -628,6 +628,17 @@ export function createFormattingToolbar(editor: Editor): HTMLElement {
       isActive: () => false,
       className: 'source-button',
     },
+    {
+      type: 'button',
+      label: 'Code',
+      title: 'Toggle code / live edit',
+      icon: { name: 'file-code', fallback: '</>' },
+      action: () => {
+        window.dispatchEvent(new CustomEvent('toggleCodeView'));
+      },
+      isActive: () => false,
+      className: 'code-view-button',
+    },
     { type: 'separator' },
     {
       type: 'button',
@@ -692,11 +703,11 @@ export function createFormattingToolbar(editor: Editor): HTMLElement {
     },
     {
       type: 'button',
-      label: 'Export settings',
-      title: 'Export settings',
+      label: 'Settings',
+      title: 'Markdown for Humans settings',
       icon: { name: 'gear', fallback: '⚙' },
       action: () => {
-        window.dispatchEvent(new CustomEvent('openExtensionSettings'));
+        window.dispatchEvent(new CustomEvent('toggleSettingsSidebar'));
       },
       isActive: () => false,
       className: 'settings-button',

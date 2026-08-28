@@ -271,6 +271,71 @@
           "default": true,
           "description": "When enabled, Cmd/Ctrl+B, +I, and +U toggle bold/italic/underline inside the editor. Disable this if you rely on VS Code keybindings that use the same chords (e.g. a sidebar toggle rebound to Cmd+B) and want them to keep working while a markdown file is open in this editor.",
           "scope": "application"
+        },
+        "markdownForHumans.display.documentWidth": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "wide",
+            "full"
+          ],
+          "enumDescriptions": [
+            "Standard - a comfortable centered reading column",
+            "Wide - a wider centered column",
+            "100% - fill the editor width"
+          ],
+          "default": "standard",
+          "markdownDescription": "Controls the editor content width. **Standard** and **Wide** center the content at a fixed measure; **100%** fills the available width (within the editor padding). Applies to both the live and code views.",
+          "scope": "application"
+        },
+        "markdownForHumans.codeView.autoFormat": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "When enabled, the code view's **Auto-format** checkbox starts on: the markdown source is tidied (table alignment, bullet/heading normalization, blank-line collapsing) when you enter the code view. Override it per document with the checkbox."
+        },
+        "markdownForHumans.outline.display": {
+          "type": "string",
+          "enum": [
+            "overlay",
+            "sidebar"
+          ],
+          "enumDescriptions": [
+            "Show the outline as a modal overlay",
+            "Dock the outline as a sidebar beside the content"
+          ],
+          "default": "overlay",
+          "description": "How the document outline is shown when toggled from the toolbar."
+        },
+        "markdownForHumans.outline.sidebar.side": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right"
+          ],
+          "default": "right",
+          "description": "Which side the outline sidebar docks on (sidebar mode)."
+        },
+        "markdownForHumans.outline.sidebar.defaultLevel": {
+          "type": "string",
+          "enum": [
+            "all",
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "default": "all",
+          "description": "Deepest heading level shown by default in the outline sidebar. Deeper headings stay reachable by expanding."
+        },
+        "markdownForHumans.outline.sidebar.width": {
+          "type": "string",
+          "enum": [
+            "default",
+            "narrow",
+            "medium",
+            "wide"
+          ],
+          "default": "default",
+          "description": "Width of the outline sidebar (sidebar mode)."
         }
       }
     }
@@ -320,6 +385,12 @@
     "typescript": "^5.3.3"
   },
   "dependencies": {
+    "@codemirror/lang-markdown": "^6.5.0",
+    "@codemirror/language": "^6.12.3",
+    "@codemirror/state": "^6.7.0",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.43.2",
+    "@lezer/highlight": "^1.2.3",
     "@tiptap/core": "^3.0.0",
     "@tiptap/extension-code-block-lowlight": "^3.0.0",
     "@tiptap/extension-image": "^3.0.0",
@@ -331,6 +402,7 @@
     "@tiptap/starter-kit": "^3.0.0",
     "@types/turndown": "^5.0.4",
     "cheerio": "^1.1.2",
+    "codemirror": "^6.0.2",
     "docx": "^9.5.1",
     "highlight.js": "^11.11.1",
     "image-size": "^2.0.2",

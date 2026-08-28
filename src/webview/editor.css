@@ -175,7 +175,7 @@
     word-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    margin: 10px 30px;
+    margin: 0 auto; max-width: var(--md-doc-width, 760px); padding: 24px 56px 72px;
   }
   
   .markdown-editor .ProseMirror {
@@ -185,6 +185,382 @@
   /* Ensure drag handles (positioned left of content) are not clipped */
   .markdown-editor {
     overflow-x: visible;
+  }
+
+  /* Document width (markdownForHumans.display.documentWidth). Default 760px via the
+     var fallback on .markdown-editor; body class overrides per setting. */
+  body.mdfh-width-standard { --md-doc-width: 760px; }
+  body.mdfh-width-wide { --md-doc-width: 1100px; }
+  body.mdfh-width-full { --md-doc-width: none; }
+
+  /* Code view: inline raw-markdown editing via CodeMirror. Flows in the framed
+     content area and grows with the document; the page scrolls. */
+  .mdfh-code-view {
+    margin: 0 auto;
+    max-width: var(--md-doc-width, 760px);
+    padding: 24px 56px 72px;
+    min-height: 100vh;
+  }
+  .mdfh-code-view .mdfh-code-wrap {
+    position: relative;
+  }
+  .mdfh-code-shared {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-family: var(
+      --vscode-editor-font-family,
+      'SFMono-Regular',
+      Consolas,
+      'Liberation Mono',
+      Menlo,
+      monospace
+    );
+    font-size: 13px;
+    line-height: 1.6;
+    letter-spacing: 0;
+    tab-size: 2;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  .mdfh-code-highlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--md-foreground);
+    overflow: hidden;
+  }
+  .mdfh-code-input {
+    display: block;
+    width: 100%;
+    min-height: 60vh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    background: transparent;
+    color: var(--md-foreground);
+    caret-color: var(--md-foreground);
+    font-family: var(
+      --vscode-editor-font-family,
+      'SFMono-Regular',
+      Consolas,
+      'Liberation Mono',
+      Menlo,
+      monospace
+    );
+    font-size: 13px;
+    line-height: 1.6;
+    tab-size: 2;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  .mdfh-tok-head {
+    color: var(--vscode-textLink-foreground, var(--md-foreground));
+    font-weight: 600;
+  }
+  .mdfh-tok-code {
+    color: var(--vscode-textPreformat-foreground, var(--md-code-fg));
+  }
+  .mdfh-tok-quote {
+    color: var(--vscode-textBlockQuote-foreground, var(--md-muted));
+  }
+  .mdfh-tok-em {
+    color: var(--vscode-charts-purple, var(--md-foreground));
+    font-weight: 600;
+  }
+  .mdfh-tok-link {
+    color: var(--vscode-textLink-foreground, var(--md-link-fg));
+  }
+  .mdfh-tok-punct {
+    color: var(--md-muted);
+  }
+  .mdfh-code-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-bottom: 12px;
+  }
+  .mdfh-code-hint {
+    font-size: 12px;
+    color: var(--md-muted);
+  }
+  .mdfh-autoformat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 10px;
+    border: 1px solid var(--vscode-panel-border, var(--md-border));
+    border-radius: 6px;
+    color: var(--md-foreground);
+  }
+  .mdfh-autoformat input {
+    accent-color: var(--vscode-button-background);
+    cursor: pointer;
+  }
+
+  /* Outline sidebar (markdownForHumans.outline.display = sidebar) */
+  .mdfh-outline-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    z-index: 90;
+    display: none;
+    flex-direction: column;
+    background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+    overflow: hidden;
+  }
+  .mdfh-outline-sidebar.visible {
+    display: flex;
+  }
+  .mdfh-outline-sidebar.mdfh-outline-right {
+    right: 0;
+    border-left: 1px solid var(--vscode-editorWidget-border, var(--md-border));
+  }
+  .mdfh-outline-sidebar.mdfh-outline-left {
+    left: 0;
+    border-right: 1px solid var(--vscode-editorWidget-border, var(--md-border));
+  }
+  .mdfh-outline-sidebar[data-width='narrow'] {
+    width: 220px;
+  }
+  .mdfh-outline-sidebar[data-width='medium'] {
+    width: 340px;
+  }
+  .mdfh-outline-sidebar[data-width='wide'] {
+    width: 420px;
+  }
+  .mdfh-outline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--vscode-editorWidget-border, var(--md-border));
+  }
+  .mdfh-outline-actions,
+  .toc-overlay-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mdfh-outline-popout,
+  .toc-overlay-dock {
+    background: transparent;
+    border: 1px solid var(--vscode-panel-border, var(--md-border));
+    color: var(--md-muted);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .mdfh-outline-popout:hover,
+  .toc-overlay-dock:hover {
+    background: var(--md-hover-bg);
+    color: var(--md-foreground);
+  }
+  .mdfh-outline-title {
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--md-muted);
+  }
+  .mdfh-outline-close {
+    background: transparent;
+    border: none;
+    color: var(--md-foreground);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .mdfh-outline-close:hover {
+    background: var(--md-hover-bg);
+  }
+  .mdfh-outline-list {
+    flex: 1;
+    overflow: auto;
+    padding: 6px 4px 24px;
+  }
+  .mdfh-outline-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .mdfh-outline-toggle {
+    background: transparent;
+    border: none;
+    color: var(--md-muted);
+    cursor: pointer;
+    width: 18px;
+    flex: none;
+    padding: 4px 0;
+    font-size: 10px;
+  }
+  .mdfh-outline-label {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: var(--md-foreground);
+    cursor: pointer;
+    text-align: left;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mdfh-outline-label:hover {
+    background: var(--md-hover-bg);
+  }
+  .mdfh-outline-children {
+    padding-left: 12px;
+  }
+  .mdfh-outline-empty {
+    padding: 12px;
+    color: var(--md-muted);
+    font-size: 13px;
+  }
+
+  /* Push the content so the sidebar sits beside it, not over it. */
+  body {
+    --mdfh-outline-w: 0px;
+  }
+  body[data-outline-width='narrow'] {
+    --mdfh-outline-w: 220px;
+  }
+  body[data-outline-width='default'] {
+    --mdfh-outline-w: 280px;
+  }
+  body[data-outline-width='medium'] {
+    --mdfh-outline-w: 340px;
+  }
+  body[data-outline-width='wide'] {
+    --mdfh-outline-w: 420px;
+  }
+  body.mdfh-has-outline-right #editor {
+    padding-right: var(--mdfh-outline-w);
+  }
+  body.mdfh-has-outline-left #editor {
+    padding-left: var(--mdfh-outline-w);
+  }
+
+  /* Settings sidebar (opened from the toolbar gear) */
+  .mdfh-settings-sidebar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: 320px;
+    z-index: 95;
+    display: none;
+    flex-direction: column;
+    background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+    border-left: 1px solid var(--vscode-editorWidget-border, var(--md-border));
+    box-shadow: -2px 0 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.2));
+    overflow: hidden;
+  }
+  .mdfh-settings-sidebar.visible {
+    display: flex;
+  }
+  body.mdfh-has-settings #editor {
+    padding-right: 320px;
+  }
+  .mdfh-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--vscode-editorWidget-border, var(--md-border));
+  }
+  .mdfh-settings-title {
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--md-muted);
+  }
+  .mdfh-settings-close {
+    background: transparent;
+    border: none;
+    color: var(--md-foreground);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .mdfh-settings-close:hover {
+    background: var(--md-hover-bg);
+  }
+  .mdfh-settings-body {
+    flex: 1;
+    overflow: auto;
+    padding: 8px 12px 24px;
+  }
+  .mdfh-settings-group {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--md-muted);
+    margin: 14px 0 6px;
+  }
+  .mdfh-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 13px;
+    color: var(--md-foreground);
+  }
+  .mdfh-settings-label {
+    flex: 1;
+    min-width: 0;
+  }
+  .mdfh-settings-input {
+    background: var(--vscode-input-background, var(--vscode-editor-background));
+    color: var(--vscode-input-foreground, var(--md-foreground));
+    border: 1px solid var(--vscode-input-border, var(--md-border));
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    min-width: 120px;
+  }
+  .mdfh-settings-control[type='checkbox'] {
+    accent-color: var(--vscode-button-background);
+    cursor: pointer;
+  }
+  .mdfh-settings-control[type='number'] {
+    width: 80px;
+    min-width: 0;
+  }
+  .mdfh-settings-fulllink {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    background: transparent;
+    border: 1px solid var(--vscode-panel-border, var(--md-border));
+    color: var(--md-link-fg, var(--md-foreground));
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .mdfh-settings-fulllink:hover {
+    background: var(--md-hover-bg);
   }
 
   
@@ -1807,8 +2183,10 @@
     top: 0;
     z-index: 100;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
+    row-gap: 4px;
     padding: 8px;
     background-color: var(--vscode-editor-background);
     border-bottom: 1px solid var(--vscode-editorWidget-border);

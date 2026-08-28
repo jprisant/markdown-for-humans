@@ -7,6 +7,7 @@
 import { Editor } from '@tiptap/core';
 import { buildOutlineFromEditor } from '../utils/outline';
 import { scrollToHeading } from '../utils/scrollToHeading';
+import { isCodeViewActive, focusHeadingInCodeView } from './codeView';
 
 /**
  * TOC Overlay state
@@ -41,11 +42,18 @@ export function createTocOverlay(editor: Editor): HTMLElement {
   header.className = 'toc-overlay-header';
   header.innerHTML = `
     <h2 class="toc-overlay-title">Document Outline</h2>
-    <button class="toc-overlay-close" aria-label="Close outline" title="Close (Esc)">×</button>
+    <div class="toc-overlay-actions">
+      <button class="toc-overlay-dock" title="Dock as sidebar">Sidebar</button>
+      <button class="toc-overlay-close" aria-label="Close outline" title="Close (Esc)">×</button>
+    </div>
   `;
 
   const closeBtn = header.querySelector('.toc-overlay-close') as HTMLElement;
   closeBtn.onclick = () => hideTocOverlay(editor);
+
+  const dockBtn = header.querySelector('.toc-overlay-dock') as HTMLElement;
+  dockBtn.onclick = () =>
+    window.dispatchEvent(new CustomEvent('switchOutlineMode', { detail: { to: 'sidebar' } }));
 
   // Create list container
   const listContainer = document.createElement('div');
@@ -109,14 +117,14 @@ function renderTocList(editor: Editor, listContainer: HTMLElement): void {
 
     // Handle click to navigate
     item.onclick = () => {
-      navigateToHeading(editor, entry.pos);
+      navigateToHeading(editor, entry);
     };
 
     // Handle Enter key
     item.onkeydown = (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        navigateToHeading(editor, entry.pos);
+        navigateToHeading(editor, entry);
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         const nextItem = listContainer.children[index + 1] as HTMLElement;
@@ -135,9 +143,13 @@ function renderTocList(editor: Editor, listContainer: HTMLElement): void {
 /**
  * Navigate to a heading position
  */
-function navigateToHeading(editor: Editor, pos: number): void {
+function navigateToHeading(editor: Editor, entry: { pos: number; text: string }): void {
   hideTocOverlay(editor, false);
-  scrollToHeading(editor, pos);
+  if (isCodeViewActive()) {
+    focusHeadingInCodeView(entry.text);
+  } else {
+    scrollToHeading(editor, entry.pos);
+  }
 }
 
 /**

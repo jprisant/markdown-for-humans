@@ -43,7 +43,16 @@ import {
   hasPendingImageSaves,
   getPendingImageCount,
 } from './features/imageDragDrop';
-import { toggleTocOverlay } from './features/tocOverlay';
+import { toggleTocOverlay, showTocOverlay, hideTocOverlay } from './features/tocOverlay';
+import { toggleCodeView, setAutoFormatDefault } from './features/codeView';
+import { toggleSettingsSidebar, setSettingsSnapshot } from './features/settingsSidebar';
+import {
+  toggleOutlineSidebar,
+  setOutlineSidebarSettings,
+  showOutlineSidebar,
+  hideOutlineSidebar,
+  refreshOutlineSidebar,
+} from './features/tocSidebar';
 import { showSearchOverlay } from './features/searchOverlay';
 import { showLinkDialog } from './features/linkDialog';
 import { processPasteContent, parseFencedCode } from './utils/pasteHandler';
@@ -721,6 +730,7 @@ function initializeEditor(initialContent: string) {
           const markdown = getEditorMarkdownForSync(editor, blankLineMode);
           debouncedUpdate(markdown);
           scheduleOutlineUpdate();
+          refreshOutlineSidebar(editor);
         } catch (error) {
           console.error('[MD4H] Error in onUpdate:', error);
         }
@@ -1793,10 +1803,30 @@ if (document.readyState === 'loading') {
 }
 
 // Handle custom event for TOC toggle from toolbar button
+let outlineDisplay: 'overlay' | 'sidebar' = 'overlay';
+
 window.addEventListener('toggleTocOutline', () => {
-  if (editor) {
+  if (!editor) return;
+  if (outlineDisplay === 'sidebar') {
+    toggleOutlineSidebar(editor);
+  } else {
     toggleTocOverlay(editor);
     updateToolbarStates();
+  }
+});
+
+// CTA on the overlay/sidebar to switch display modes (session-runtime).
+window.addEventListener('switchOutlineMode', (event: Event) => {
+  if (!editor) return;
+  const to = (event as CustomEvent).detail?.to;
+  if (to === 'sidebar') {
+    outlineDisplay = 'sidebar';
+    hideTocOverlay(editor, false);
+    showOutlineSidebar(editor);
+  } else {
+    outlineDisplay = 'overlay';
+    hideOutlineSidebar();
+    showTocOverlay(editor);
   }
 });
 
@@ -1865,9 +1895,29 @@ window.addEventListener('openSourceView', () => {
   vscode.postMessage({ type: 'openSourceView' });
 });
 
+// Handle in-editor code/live toggle from toolbar button.
+window.addEventListener('toggleCodeView', () => {
+  if (editor) {
+    toggleCodeView(editor);
+  }
+});
+
 // Handle settings button from toolbar -> open VS Code settings UI
 window.addEventListener('openExtensionSettings', () => {
   vscode.postMessage({ type: 'openExtensionSettings' });
+});
+
+// Toolbar gear -> open/close the in-editor settings sidebar.
+window.addEventListener('toggleSettingsSidebar', () => {
+  toggleSettingsSidebar();
+});
+
+// A settings control changed -> write the VS Code setting (re-applies live).
+window.addEventListener('updateSetting', (event: Event) => {
+  const detail = (event as CustomEvent).detail;
+  if (detail && typeof detail.key === 'string') {
+    vscode.postMessage({ type: 'updateSetting', key: detail.key, value: detail.value });
+  }
 });
 
 // Handle theme toggle button from toolbar -> flip the global editorTheme setting.
@@ -1990,6 +2040,7 @@ function applyThemeOverride(setting: EditorThemeSetting, vscodeIsDark: boolean) 
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function applyEditorSettings(message: Record<string, any>) {
+  setSettingsSnapshot(message);
   if (typeof message.paragraphSpacingBefore === 'number') {
     document.documentElement.style.setProperty(
       '--md-paragraph-spacing-before',
@@ -2022,6 +2073,32 @@ function applyEditorSettings(message: Record<string, any>) {
           document.body.classList.contains('vscode-high-contrast');
     applyThemeOverride(message.editorTheme, vscodeIsDark);
   }
+  if (
+    message.documentWidth === 'standard' ||
+    message.documentWidth === 'wide' ||
+    message.documentWidth === 'full'
+  ) {
+    applyDocumentWidth(message.documentWidth);
+  }
+  if (typeof message.codeViewAutoFormat === 'boolean') {
+    setAutoFormatDefault(message.codeViewAutoFormat);
+  }
+  if (message.outlineDisplay === 'overlay' || message.outlineDisplay === 'sidebar') {
+    outlineDisplay = message.outlineDisplay;
+  }
+  setOutlineSidebarSettings({
+    side: message.outlineSide,
+    defaultLevel: message.outlineDefaultLevel,
+    width: message.outlineWidth,
+  });
+}
+
+// Document width: applies markdownForHumans.display.documentWidth by toggling a
+// body class. The CSS maps each class to a --md-doc-width max-width.
+function applyDocumentWidth(width: 'standard' | 'wide' | 'full'): void {
+  const classes = document.body.classList;
+  classes.remove('mdfh-width-standard', 'mdfh-width-wide', 'mdfh-width-full');
+  classes.add(`mdfh-width-${width}`);
 }
 
 // Handle export document from toolbar button
